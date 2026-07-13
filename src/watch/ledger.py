@@ -25,10 +25,15 @@ from xrpl.core.addresscodec import decode_classic_address
 NATIVE_FLAG = 0x4000000000000000  # sfAmount native (XAH): bit63=0 (is-XRP), bit62=1 (positive)
 GUARD_VIOLATION_BIT = 1 << 63     # HookReturnCode top bit set = GUARD_VIOLATION / error exit
 
-# Canonical HookResult enum (chain-validated; see xahau-mcp src/fidelity.ts): the WATCHED hook's
-# OWN exit, distinct from the tx-level engine_result. 3 = accept(), 0/4 = rollback(), else unknown.
+# Canonical HookResult enum — sfHookResult in HookExecutions metadata is xahaud's
+# hook_api::ExitType (xahaud include/xrpl/hook/Enum.h: UNSET=0, WASM_ERROR=1, ROLLBACK=2,
+# ACCEPT=3; applyHook.cpp writes `setFieldU8(sfHookResult, exitType)`). Chain-validated
+# 2026-07-13 against live Xahau-testnet account_tx metadata (accepts=3, rollbacks=2).
+# NOTE: an earlier map here (rollback = 0/4, sourced from xahau-mcp fidelity.ts) was WRONG —
+# 4 does not exist in the enum and 0 is UNSET; real rollbacks classified as OTHER->UNVERIFIED
+# (fail-closed direction: loud, never a false CONSISTENT). UNSET/WASM_ERROR stay unknown.
 HR_ACCEPT = 3
-HR_ROLLBACK = (0, 4)
+HR_ROLLBACK = (2,)
 
 
 def account_id(r_address: str) -> bytes:

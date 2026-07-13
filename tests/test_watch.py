@@ -211,7 +211,7 @@ def test_guard_violation_returncode_is_unverified():
     m = _manifest()
     rec = copy.deepcopy(_records()[0])
     ex = rec["meta"]["HookExecutions"][0]["HookExecution"]
-    ex["HookResult"] = 4
+    ex["HookResult"] = 2                           # ROLLBACK exit (ExitType enum)
     ex["HookReturnCode"] = "8000000000000010"      # top bit set
     bucket, _ = classify(rec, m, A)
     assert bucket == W_UNVERIFIED
