@@ -1,9 +1,18 @@
 # xahc-prover — *Don't test your money-Hook. Prove it.*
 
+> **Status (2026-10-22): this public version is behind the version Kairo Vault Technologies
+> maintains.** Since this release, red-team work on the maintained engine has found and fixed
+> cases where it reported PROVEN for a property that did not hold. Some of those cases may also
+> affect this version; not all have been re-checked here. Treat a PROVEN from this version as
+> strong evidence within the scope below, not as a guarantee, and do not rely on it alone for a
+> Hook that holds real funds. Bug reports are welcome (open an issue). For an independent review
+> of a production Hook, contact dane@kairovault.com.
+
 A symbolic-execution engine that **mathematically proves** an Xahau Hook obeys an
 invariant — over **every input in the modeled scope**, not just the ones you tested
 — or hands you the exact counterexample that breaks it. When a hook falls outside
-that scope the verdict is **INCONCLUSIVE**, never a false PROVEN (it *fails closed*).
+that scope the verdict is **INCONCLUSIVE** rather than PROVEN: it is designed to *fail closed*
+(see the status note above for the limits of that design).
 
 **Scope of a PROVEN verdict (read this first).** "For all inputs" is precise but
 *bounded*. A PROVEN result holds for: single-Payment hooks over **native and
@@ -332,9 +341,10 @@ each now covered by a regression test:
   incoming amount** → now **fails closed to INCONCLUSIVE** for IOU emits (incoming-issued
   conservation is not modeled). *(found by the 2026-06-15 audit)*
 
-The remaining gaps (symbolic memory addresses, unresolvable element tables,
-table-slot-to-import, recursion past the depth cap) all **fail closed** — they drive the
-verdict to INCONCLUSIVE, and unsupported decodes raise; never a silent certificate.
+The known gaps at this release (symbolic memory addresses, unresolvable element tables,
+table-slot-to-import, recursion past the depth cap) are designed to **fail closed**: they drive
+the verdict to INCONCLUSIVE, and unsupported decodes raise. Later red-team work on the
+maintained engine found further false-PROVEN cases (see the status note at the top).
 Regression tests in `tests/` (73). Verdicts: `PROVEN` / `COUNTEREXAMPLE` / `INCONCLUSIVE`.
 
 The engine's hard-coded constants were cross-checked against ground truth
