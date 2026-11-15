@@ -1,12 +1,25 @@
 # xahc-prover — *Don't test your money-Hook. Prove it.*
 
-> **Known limitation (2026-11-15).** An internal soundness review found false PROVEN results in two
-> drivers: `prove_period_budget` (PROVEN on hooks that overspend across several payments; it proves only
-> that the stored spend stays at most PLM after each accepted payment) and `prove_guardrail` (PROVEN on a
-> stateful hook that skips its destination check on a fresh account; emitted transactions are not
-> checked). Results for the stateless `agent_guardrail.wasm`, which reads no state and emits nothing, are
-> not affected. Fixes are in progress; until then, do not rely on these two drivers for stateful or
-> emitting hooks.
+> **Known limitations (2026-11-15, widened the same day).** An internal soundness review found false
+> PROVEN results:
+> - **Engine, all drivers that read state:** (1) a zero-length `state_set` (a delete) is modelled as
+>   always succeeding, so a hook that accepts when a delete FAILS is not explored; (2) a `state_set` whose
+>   key comes from transaction data is tracked separately from fixed-key state, although Xahau pads every
+>   key to 32 bytes and both can name the same slot, so a write through such a key can change a slot the
+>   proof treats as fixed. Hooks that never delete state and only use constant keys are not exposed.
+> - **`prove_period_budget`:** PROVEN on hooks that overspend across several payments; it proves only that
+>   the stored spend stays at most PLM after each accepted payment, not a cumulative cap.
+> - **`prove_guardrail`:** PROVEN on a stateful hook that skips its destination check on a fresh account;
+>   emitted transactions are not checked.
+>
+> Checked against this repo's published hooks: none of the 22 `*_ok` / reference hooks that write state
+> deletes state or writes through a transaction-derived key (in the binaries, every `state_set` call has a
+> constant, non-zero value length and a constant key length; the engine records no data-derived key writes
+> on any accepting path),
+> and the stateless `agent_guardrail.wasm` reads no state and emits nothing. Their results are not affected
+> by the engine issues above. Fixes are in progress; until then, do not rely on PROVEN from any driver for
+> a hook of your own that deletes state or builds state keys from transaction data, and do not rely on
+> the two drivers above for stateful or emitting hooks.
 
 > **Status (2026-10-22): this public version is behind the version Kairo Vault Technologies
 > maintains.** Since this release, red-team work on the maintained engine has found and fixed
