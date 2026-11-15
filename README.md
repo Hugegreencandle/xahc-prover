@@ -1,5 +1,13 @@
 # xahc-prover — *Don't test your money-Hook. Prove it.*
 
+> **Known limitation (2026-11-15).** An internal soundness review found false PROVEN results in two
+> drivers: `prove_period_budget` (PROVEN on hooks that overspend across several payments; it proves only
+> that the stored spend stays at most PLM after each accepted payment) and `prove_guardrail` (PROVEN on a
+> stateful hook that skips its destination check on a fresh account; emitted transactions are not
+> checked). Results for the stateless `agent_guardrail.wasm`, which reads no state and emits nothing, are
+> not affected. Fixes are in progress; until then, do not rely on these two drivers for stateful or
+> emitting hooks.
+
 > **Status (2026-10-22): this public version is behind the version Kairo Vault Technologies
 > maintains.** Since this release, red-team work on the maintained engine has found and fixed
 > cases where it reported PROVEN for a property that did not hold. Some of those cases may also
