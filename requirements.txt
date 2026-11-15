@@ -1,4 +1,6 @@
-z3-solver>=4.12
+# z3 5.x (5.4.1 tested 2026-11-15) loses precision on prove_constant_product (amm_swap -> INCONCLUSIVE,
+# test_constant_product_no_drain). Safe direction, but stay on the tested 4.x line until re-validated.
+z3-solver>=4.12,<5
 # xahc-watch (the fourth leg): address codec + live ledger transport. Offline tests/replay
 # import neither (websockets is lazy-loaded), so the prover core needs only z3.
 xrpl-py>=2.5
