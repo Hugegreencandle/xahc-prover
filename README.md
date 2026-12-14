@@ -348,8 +348,8 @@ is built so it can never silently lie:
   is recorded → verdict **INCONCLUSIVE**; unsupported decodes raise. Never a silent drop,
   never a PROVEN.
 
-This engine was **self-audited across three lenses** (symbolic-execution soundness, WASM opcode
-semantics, engineering) plus a follow-up adversarial audit. **7 false-PROVEN vectors found + fixed**,
+This engine was **self-reviewed across three lenses** (symbolic-execution soundness, WASM opcode
+semantics, engineering) plus a follow-up adversarial review. **7 false-PROVEN vectors found + fixed**,
 each now covered by a regression test:
 
 - `hook_param` hardcoded length → dead-coded the DST branch → now **symbolic length**
